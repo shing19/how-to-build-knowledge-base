@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>聪明人是如何搭建自己的 Agent Native 知识库</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --bg-subtle: #f6f8fa;
+        --bg-muted: #eef2f7;
+        --border: #d0d7de;
+        --text: #1f2328;
+        --text-muted: #59636e;
+        --accent: #0969da;
+        --accent-soft: #ddf4ff;
+        --success-soft: #dafbe1;
+        --warn-soft: #fff8c5;
+        --purple-soft: #f5efff;
+        --shadow: 0 1px 0 rgba(31, 35, 40, 0.04), 0 1px 3px rgba(31, 35, 40, 0.08);
+        --radius: 12px;
+        --max: 1480px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        background: linear-gradient(180deg, #ffffff 0%, #f6f8fa 100%);
+        color: var(--text);
+        line-height: 1.68;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.92em;
+        background: rgba(175, 184, 193, 0.2);
+        padding: 0.15rem 0.35rem;
+        border-radius: 6px;
+      }
+
+      pre {
+        margin: 0;
+        overflow: auto;
+        padding: 1rem 1.1rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: #f6f8fa;
+      }
+
+      pre code {
+        background: transparent;
+        padding: 0;
+      }
+
+      .page {
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 32px 20px 72px;
+      }
+
+      .hero {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 30px;
+        background: linear-gradient(180deg, rgba(9, 105, 218, 0.06), rgba(9, 105, 218, 0.01));
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .hero h1 {
+        margin: 16px 0 10px;
+        font-size: clamp(2.2rem, 4vw, 3.5rem);
+        line-height: 1.08;
+        letter-spacing: -0.03em;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 920px;
+        color: var(--text-muted);
+        font-size: 1.05rem;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .meta span {
+        font-size: 13px;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: #fff;
+        padding: 6px 10px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      .toc {
+        position: sticky;
+        top: 18px;
+        align-self: start;
+        padding: 18px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: var(--shadow);
+      }
+
+      .toc h2 {
+        margin: 0 0 12px;
+        font-size: 0.95rem;
+      }
+
+      .toc ol {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .toc li + li {
+        margin-top: 8px;
+      }
+
+      .content section {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .content section + section {
+        margin-top: 18px;
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.55rem;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      h3 {
+        margin: 22px 0 10px;
+        font-size: 1.05rem;
+      }
+
+      p {
+        margin: 0 0 12px;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+
+      li + li {
+        margin-top: 8px;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        padding: 16px;
+      }
+
+      .card h3 {
+        margin-top: 0;
+      }
+
+      .callout {
+        border-left: 4px solid var(--accent);
+        background: var(--accent-soft);
+        color: #0a3069;
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin: 14px 0;
+      }
+
+      .diagram {
+        margin: 18px 0 16px;
+        border: 1px solid rgba(208, 215, 222, 0.8);
+        border-radius: 12px;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.74);
+      }
+
+      .diagram img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+
+      .diagram figcaption {
+        padding: 10px 2px 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      .mermaid-wrap {
+        margin: 18px 0 16px;
+        border: 1px solid rgba(208, 215, 222, 0.8);
+        border-radius: 12px;
+        padding: 14px 12px;
+        background: rgba(255, 255, 255, 0.88);
+      }
+
+      .mermaid {
+        overflow-x: auto;
+      }
+
+      .mermaid-caption {
+        margin-top: 10px;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      .loop-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .loop-step {
+        position: relative;
+        padding: 16px 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #fff;
+        min-height: 150px;
+      }
+
+      .loop-step:nth-child(1) { background: var(--warn-soft); }
+      .loop-step:nth-child(2) { background: var(--accent-soft); }
+      .loop-step:nth-child(3) { background: var(--success-soft); }
+      .loop-step:nth-child(4) { background: #eef6ff; }
+      .loop-step:nth-child(5) { background: var(--purple-soft); }
+
+      .loop-step strong {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 1rem;
+      }
+
+      .loop-step p {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+      }
+
+      .arrow-note {
+        margin-top: 12px;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+      }
+
+      .compare {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .compare .pane {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        background: #fff;
+      }
+
+      .compare .pane.bad {
+        background: #fff8f0;
+      }
+
+      .compare .pane.good {
+        background: #f3fff6;
+      }
+
+      .skill-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .skill-box {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        background: #fff;
+      }
+
+      .layer-stack {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .layer-card {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        background: #fff;
+      }
+
+      .layer-card.raw {
+        background: #fff8c5;
+      }
+
+      .layer-card.wiki {
+        background: #ddf4ff;
+      }
+
+      .layer-card.output {
+        background: #dafbe1;
+      }
+
+      .layer-role {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(31, 35, 40, 0.08);
+        background: rgba(255, 255, 255, 0.75);
+        color: var(--text-muted);
+        font-size: 12px;
+      }
+
+      .layer-card h3 {
+        margin: 0 0 8px;
+        font-size: 1.35rem;
+      }
+
+      .layer-card p {
+        margin-bottom: 10px;
+      }
+
+      .layer-card ul {
+        color: var(--text-muted);
+      }
+
+      .media-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 16px;
+      }
+
+      .reference-figure {
+        margin: 0;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: #fff;
+        padding: 12px;
+      }
+
+      .reference-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+      }
+
+      .reference-figure figcaption {
+        padding: 10px 2px 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      .question-list {
+        column-count: 2;
+        column-gap: 24px;
+        margin-top: 16px;
+      }
+
+      .question-list li {
+        break-inside: avoid;
+        margin-bottom: 10px;
+      }
+
+      .tree-shell {
+        margin-top: 16px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: #fff;
+        padding: 18px 18px 18px 10px;
+      }
+
+      .tree,
+      .tree ul {
+        list-style: none;
+        margin: 0;
+        padding-left: 22px;
+      }
+
+      .tree {
+        padding-left: 10px;
+      }
+
+      .tree ul {
+        position: relative;
+      }
+
+      .tree ul::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 10px;
+        left: 8px;
+        width: 1px;
+        background: var(--border);
+      }
+
+      .tree li {
+        position: relative;
+        margin: 8px 0;
+        padding-left: 18px;
+      }
+
+      .tree li::before {
+        content: "";
+        position: absolute;
+        top: 12px;
+        left: -14px;
+        width: 22px;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .tree > li::before {
+        display: none;
+      }
+
+      .tree .folder,
+      .tree .file {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        border-radius: 8px;
+      }
+
+      .tree .folder {
+        background: #f6f8fa;
+        font-weight: 600;
+      }
+
+      .tree .file {
+        color: var(--text-muted);
+      }
+
+      .footer {
+        margin-top: 24px;
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: #fff;
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      @media (max-width: 1040px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .toc {
+          position: static;
+        }
+
+        .loop-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .layer-stack,
+        .media-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .question-list {
+          column-count: 1;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          padding: 18px 14px 40px;
+        }
+
+        .hero,
+        .content section,
+        .toc,
+        .footer {
+          padding: 18px;
+        }
+
+        .cards,
+        .compare,
+        .skill-list {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="eyebrow">Topic Guide</div>
+        <h1>聪明人是如何搭建自己的 Agent Native 知识库</h1>
+        <p>
+          这一页不是原稿排版版，而是把稿子里的主张压成一套更适合浏览的图示说明：
+          为什么要建这样的知识库、它如何比收藏夹更强、Agent 怎样参与维护，以及最后如何把知识转成页面、slides 和更多媒体形式。
+        </p>
+        <div class="meta">
+          <span>Source: output/script.md</span>
+          <span>Mode: Diagram-first explainer</span>
+          <span>Topic: how-to-build-knowledge-base</span>
+          <span>Date: 2026-04-04</span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="toc">
+          <h2>目录</h2>
+          <ol>
+            <li><a href="#why">为什么值得做</a></li>
+            <li><a href="#loop">知识库成长循环</a></li>
+            <li><a href="#learning">为什么它比收藏更能让你学会</a></li>
+            <li><a href="#architecture">架构与文件层</a></li>
+            <li><a href="#questions">问题列表</a></li>
+            <li><a href="#qa">提问驱动维护流程</a></li>
+            <li><a href="#skills">技能分层</a></li>
+            <li><a href="#outputs">为什么要有 output</a></li>
+            <li><a href="#tree">文件系统落地</a></li>
+          </ol>
+        </aside>
+
+        <main class="content">
+          <section id="why">
+            <h2>1. 为什么值得做</h2>
+            <p>
+              这份稿子的核心论点很清楚：真正有价值的不是“我收藏过”，而是“我能反复调用、比较、提问，并把结果继续积累回知识系统”。
+            </p>
+            <div class="compare">
+              <div class="pane bad">
+                <h3>收藏夹模式</h3>
+                <ul>
+                  <li>保存入口，但不形成结构。</li>
+                  <li>当下收藏，之后很少再打开。</li>
+                  <li>知识停留在“看过”或“好像学过”。</li>
+                </ul>
+              </div>
+              <div class="pane good">
+                <h3>知识库模式</h3>
+                <ul>
+                  <li>先保存 raw，再编译成 wiki。</li>
+                  <li>通过问题不断调用旧资料。</li>
+                  <li>每次问答都会强化概念、边界和输出。</li>
+                </ul>
+              </div>
+            </div>
+            <div class="callout">
+              稿子里最重要的判断是：让知识真正“活着”的关键，不是收藏，而是后续是否还能被提问、被调用、被回写。
+            </div>
+          </section>
+
+          <section id="loop">
+            <h2>2. 知识库成长循环</h2>
+            <p>
+              稿子里把这套方法讲成一个会自我增强的闭环。不是“做完一个库就结束”，而是越问越强、越产出越强。
+            </p>
+            <div class="mermaid-wrap">
+              <div class="mermaid">
+flowchart LR
+    A["1. 建立专题"] --> B["2. 资料入库<br/>网页 / 线程 / 视频 / PDF -> raw/"]
+    B --> C["3. 维护 wiki<br/>sources / concepts / open questions"]
+    C --> D["4. 互动问答<br/>优先根据 concept 回答"]
+    D --> E["5. 生产内容<br/>HTML / slides / 图表"]
+    E --> F["把稳定结论回写 wiki"]
+    F --> C
+    D -. 发现缺口 .-> G["补充新的 raw source"]
+    G --> B
+              </div>
+              <div class="mermaid-caption">图 1：这不是线性流水线，而是一个会因提问而持续扩张的循环。</div>
+            </div>
+            <p class="arrow-note">
+              关键循环：<code>问答发现缺口 -> 补 raw -> 更新 wiki -> 再问答</code>。这也是稿子里反复强调“提问是核心能力”的原因。
+            </p>
+          </section>
+
+          <section id="learning">
+            <h2>3. 为什么它比收藏更能让你学会</h2>
+            <p>
+              原稿里这里讲了两个直觉很强的点：收藏并不等于掌握，真正的学习发生在你不断调用旧资料、并清楚知道自己答不出来的时候。
+            </p>
+            <div class="media-grid">
+              <figure class="reference-figure">
+                <img src="./section-images/Ebbinghaus.png" alt="艾宾浩斯遗忘曲线示意图" />
+                <figcaption>
+                  图 2：遗忘曲线说明“看过一次”会快速衰减。知识库的价值在于把旧资料变成未来还能被重新调用的资产。
+                </figcaption>
+              </figure>
+              <figure class="reference-figure">
+                <img src="./section-images/Dunning–Kruger.png" alt="邓宁-克鲁格效应示意图" />
+                <figcaption>
+                  图 3：邓宁-克鲁格效应示意图，用来表达“认知边界未被识别”的状态。这里作为解释型插图使用。
+                </figcaption>
+              </figure>
+            </div>
+            <div class="cards">
+              <article class="card">
+                <h3>遗忘曲线对应的问题</h3>
+                <p>收藏夹解决的是“先存一下”，知识库解决的是“以后还能调用、比较、追问”。后者才真正对抗遗忘。</p>
+              </article>
+              <article class="card">
+                <h3>认知边界对应的问题</h3>
+                <p>当你向知识库提问而它答不清时，你会第一次清楚地看到自己缺什么。这会直接驱动下一轮补 raw 和补 concept。</p>
+              </article>
+            </div>
+          </section>
+
+          <section id="architecture">
+            <h2>4. 架构与文件层</h2>
+            <p>
+              这套方法不是“一个文件夹装所有东西”，而是清楚地分成 raw、wiki、output 三层。raw 保真，wiki 编译，output 表达。
+            </p>
+            <div class="layer-stack">
+              <article class="layer-card raw">
+                <div class="layer-role">Input Layer</div>
+                <h3><code>raw/</code></h3>
+                <p>原始输入层，只负责保留原料，不负责长期解释。</p>
+                <ul>
+                  <li>网页、推文、长线程、视频转录、PDF、图片</li>
+                  <li>要求可追溯、可回看、可再次抽取</li>
+                  <li>核心目标是保真，而不是漂亮</li>
+                </ul>
+              </article>
+              <article class="layer-card wiki">
+                <div class="layer-role">Compiled Layer</div>
+                <h3><code>wiki/</code></h3>
+                <p>Agent 编译层，把 raw 整理成稳定可复用的知识结构。</p>
+                <ul>
+                  <li><code>index.md</code>：入口与总览</li>
+                  <li><code>sources.md</code>：来源索引</li>
+                  <li><code>open-questions.md</code>：缺口清单</li>
+                  <li><code>concepts/*.md</code>：高频问题对应的概念页</li>
+                </ul>
+              </article>
+              <article class="layer-card output">
+                <div class="layer-role">Delivery Layer</div>
+                <h3><code>output/</code></h3>
+                <p>表达层，把 wiki 变成页面、slides、图表和其他媒介。</p>
+                <ul>
+                  <li>面向读者，不是面向证据</li>
+                  <li>强调讲清楚，而不是存档</li>
+                  <li>长期有效的结论再回写回 <code>wiki/</code></li>
+                </ul>
+              </article>
+            </div>
+            <div class="callout">
+              这一层级里最重要的主次关系是：
+              <strong><code>raw/</code> 保存事实，<code>wiki/</code> 组织概念，<code>output/</code> 承担表达。</strong>
+            </div>
+          </section>
+
+          <section id="questions">
+            <h2>5. 问题列表</h2>
+            <p>
+              原稿里真正推动 wiki 成型的，不是先定义完所有页，而是先把问题尽可能完整地问出来。问题本身决定了后续需要长出哪些 concept。
+            </p>
+            <ol class="question-list">
+              <li>知识库的好处是什么？</li>
+              <li>为什么要搭建本地知识库？</li>
+              <li>为什么用提问维护知识库？</li>
+              <li>知识库的结构是什么？</li>
+              <li>如何搭建这样的知识库？</li>
+              <li>知识库如何支撑我持续学习？</li>
+              <li>让 Agent 实现知识库需要什么 skill？</li>
+              <li>建立整个知识库分为几个环节？如何评估每个环节？</li>
+              <li>它和我的网页收藏夹有什么区别？</li>
+              <li>我要怎么最大化利用好我的知识库？</li>
+              <li>我把网页丢进来之后要如何维护？</li>
+              <li>如果有 2 篇 raw source 概念冲突了怎么办？</li>
+              <li>如何确保 Agent 在我的知识库基础上的回答不会有幻觉？</li>
+              <li>如何确保 Agent 一定是基于 wiki 回答，wiki 又没有漏掉 raw 的信息？</li>
+              <li>什么类型的知识最适合放进这种知识库？</li>
+              <li>什么类型的知识不适合用这种方式维护？</li>
+              <li>对于视频、播客、长线程、论文附录、数据集，这些非标准文本如何 ingest？</li>
+              <li><code>raw -> wiki</code> 的编译规则是什么？</li>
+              <li>backlinks 的作用是什么？如何设计反向链接才有用而不是噪音？</li>
+              <li>图片、图表、代码片段、表格在 wiki 中如何组织，才能被 Agent 真正利用？</li>
+              <li>知识库会出现哪些典型腐化问题？</li>
+              <li>如何把一次 Q&amp;A 产出的结果，回写成可复用的 wiki 资产，而不是一次性回答？</li>
+              <li>Agent 最小可用能力集合是什么？</li>
+              <li>Agent 的工具链该如何分层？</li>
+              <li>什么能力交给基础模型，什么能力交给外部工具，什么能力必须写成确定性规则？</li>
+              <li>回答时如何强制区分三类内容：raw 中明确写过的、wiki 总结出的、Agent 自己推断的？</li>
+              <li>收藏夹、传统笔记、知识库、研究助手，这四者的本质差异是什么？</li>
+              <li>什么机制使知识库比收藏夹更能支持复用、比较、追问和生成新认知？</li>
+              <li>如果我已经有大量收藏夹/笔记，怎样迁移成这样的知识库最划算？</li>
+              <li>知识库最值得使用的高频工作流有哪些？</li>
+              <li>如何把知识库嵌入我的日常学习闭环？</li>
+              <li>哪些输出形式最有价值？</li>
+            </ol>
+          </section>
+
+          <section id="qa">
+            <h2>6. 提问驱动维护流程</h2>
+            <p>
+              稿子里一个非常重要的判断是：知识库不是被动存储系统，而是一个通过提问不断暴露认知边界、再补充资料的学习系统。
+            </p>
+            <div class="cards">
+              <article class="card">
+                <h3>提问的第一个作用</h3>
+                <p>让旧知识被反复调用，不再沉睡在收藏夹里。你今天采集的资料，未来某个问题会重新激活它。</p>
+              </article>
+              <article class="card">
+                <h3>提问的第二个作用</h3>
+                <p>明确你真正不知道什么。当知识库答不出来时，你会更清楚下一步该补哪些 raw source。</p>
+              </article>
+            </div>
+            <div class="callout">
+              对这类系统来说，问题不是知识库的“使用场景”，问题本身就是知识库的“维护机制”。
+            </div>
+            <div class="mermaid-wrap">
+              <div class="mermaid">
+flowchart TD
+    Q["用户提出问题"] --> A["先读取 wiki/index + concepts"]
+    A --> B{"当前 concept 能回答吗？"}
+    B -- "能" --> C["输出回答<br/>并区分 raw / wiki / inference"]
+    B -- "不能" --> D{"raw 里已有相关材料吗？"}
+    D -- "有" --> E["补 concept 页 / sources / open questions"]
+    E --> A
+    D -- "没有" --> F["用 ingest skill 补新资料到 raw/"]
+    F --> G["刷新 wiki"]
+    G --> A
+              </div>
+              <div class="mermaid-caption">图 4：问答不是终点，而是不断驱动补资料、补 concept、再回答的维护流程。</div>
+            </div>
+          </section>
+
+          <section id="skills">
+            <h2>7. 技能分层</h2>
+            <p>
+              稿子里提到的一点也很重要：Agent 不是只负责读内容，它还要能自己运行维护流程。所以技能分层要清楚。
+            </p>
+            <figure class="diagram">
+              <img src="./section-images/skill-stack-map.svg" alt="主环节、主 skill 和子 skill 的关系图。" />
+              <figcaption>图 3：用户记住高层主 skill，具体读取、转换、QA 和图示能力由底层 skill 在内部调用。</figcaption>
+            </figure>
+            <div class="skill-list">
+              <div class="skill-box">
+                <h3>主 skill</h3>
+                <ul>
+                  <li><code>create-topic</code></li>
+                  <li><code>ingest-topic-source</code></li>
+                  <li><code>refresh-topic-wiki</code></li>
+                  <li><code>answer-from-wiki</code></li>
+                  <li><code>output-topic</code></li>
+                </ul>
+              </div>
+              <div class="skill-box">
+                <h3>底层 skill</h3>
+                <ul>
+                  <li><code>DeepReader</code> / <code>pdf-to-markdown</code></li>
+                  <li><code>sources-updater</code> / <code>concept-page-writer</code></li>
+                  <li><code>wiki-healthcheck</code></li>
+                  <li><code>write-topic-page</code> / <code>slidev</code></li>
+                  <li><code>topic-page-qa</code> / <code>excalidraw-diagram-generator</code></li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section id="outputs">
+            <h2>8. 为什么要有 output</h2>
+            <p>
+              稿子里后半部分其实在讲一个很现实的问题：AI 虽然能帮你组织知识，但“真正掌握了没有”，最终还是要看你能不能清楚地表达出来。
+            </p>
+            <div class="cards">
+              <article class="card">
+                <h3>output 的作用</h3>
+                <p>逼自己把知识表达出来，避免“看过了等于学会了”的错觉。</p>
+              </article>
+              <article class="card">
+                <h3>output 的第二层作用</h3>
+                <p>把多平台适配和重复劳动交给 AI，人把最有价值的表达、判断和修改保留给自己。</p>
+              </article>
+            </div>
+            <div class="callout">
+              这一层不是附属功能。它是知识库能否真正支持“学会、讲清、传播出去”的关键。
+            </div>
+            <p>
+              当前最适合承载 output 的两种形式是：
+            </p>
+            <ul>
+              <li><code>HTML page</code>：适合长文档、讲清楚一套方法。</li>
+              <li><code>Slidev slides</code>：适合演示、分享、培训和结构化表达。</li>
+            </ul>
+          </section>
+
+          <section id="tree">
+            <h2>9. 文件系统落地</h2>
+            <p>
+              最后，如果把整套方法落成一个真实文件系统，它应该长成下面这样。这样 Agent 才有清晰工作面，人也知道每种资产放在哪一层。
+            </p>
+            <div class="tree-shell">
+              <ul class="tree">
+                <li>
+                  <span class="folder">topics/&lt;slug&gt;/</span>
+                  <ul>
+                    <li><span class="folder">image/</span></li>
+                    <li>
+                      <span class="folder">raw/</span>
+                      <ul>
+                        <li><span class="folder">assets/</span></li>
+                        <li><span class="file">*.md</span></li>
+                      </ul>
+                    </li>
+                    <li>
+                      <span class="folder">wiki/</span>
+                      <ul>
+                        <li><span class="file">index.md</span></li>
+                        <li><span class="file">log.md</span></li>
+                        <li><span class="file">sources.md</span></li>
+                        <li><span class="file">open-questions.md</span></li>
+                        <li>
+                          <span class="folder">concepts/</span>
+                          <ul>
+                            <li><span class="file">*.md</span></li>
+                          </ul>
+                        </li>
+                        <li><span class="folder">entities/</span></li>
+                        <li><span class="folder">comparisons/</span></li>
+                        <li><span class="folder">syntheses/</span></li>
+                      </ul>
+                    </li>
+                    <li>
+                      <span class="folder">output/</span>
+                      <ul>
+                        <li><span class="folder">html/</span></li>
+                        <li><span class="folder">slides/</span></li>
+                        <li><span class="folder">report/</span></li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+            <p>
+              对使用者来说，最值得记住的不是所有细节，而是这句：
+              <strong>人越向 Agent 提问，wiki concept 越被增强，你的知识库越强大，Agent 也就越强大。</strong>
+            </p>
+            <p>
+              另外还有一层不会直接放进专题目录里，但同样重要：<code>schema</code>。它由 repo 级的
+              <code>AGENTS.md</code>、主 skill 和引用规则组成，用来约束整个知识库怎么 ingest、怎么回答、怎么产出。
+            </p>
+          </section>
+        </main>
+      </div>
+
+      <footer class="footer">
+        本页根据 [script.md](<repo-root>/topics/how-to-build-knowledge-base/output/script.md) 的结构重组而成。
+        它不是原稿排版版，而是一个图示优先、结构优先的说明页面。
+      </footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({
+        startOnLoad: true,
+        theme: "neutral",
+        securityLevel: "loose",
+        flowchart: { curve: "basis" },
+        themeVariables: {
+          primaryColor: "#f6f8fa",
+          primaryTextColor: "#1f2328",
+          primaryBorderColor: "#d0d7de",
+          lineColor: "#6e7781",
+          fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif"
+        }
+      });
+    </script>
+  </body>
+</html>

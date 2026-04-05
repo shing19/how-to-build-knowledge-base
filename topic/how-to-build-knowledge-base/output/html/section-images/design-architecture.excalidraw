@@ -1,0 +1,252 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "elements": [
+    {
+      "id": "rect0",
+      "type": "rectangle",
+      "x": 70,
+      "y": 140,
+      "width": 220,
+      "height": 150,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#fff8c5",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a0",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 100000000,
+      "version": 1,
+      "versionNonce": 200000000,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1769755910000,
+      "link": null,
+      "locked": false,
+      "text": "raw/\n原始资料\n只收集\n不总结",
+      "fontSize": 18,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "rect1",
+      "type": "rectangle",
+      "x": 380,
+      "y": 122,
+      "width": 220,
+      "height": 185,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#ddf4ff",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a1",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 100000001,
+      "version": 1,
+      "versionNonce": 200000001,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1769755910001,
+      "link": null,
+      "locked": false,
+      "text": "wiki/\nindex\nsources\nopen-questions\nconcepts/*",
+      "fontSize": 18,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "rect2",
+      "type": "rectangle",
+      "x": 690,
+      "y": 140,
+      "width": 220,
+      "height": 150,
+      "angle": 0,
+      "strokeColor": "#1e1e1e",
+      "backgroundColor": "#dafbe1",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "a2",
+      "roundness": {
+        "type": 3
+      },
+      "seed": 100000002,
+      "version": 1,
+      "versionNonce": 200000002,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1769755910002,
+      "link": null,
+      "locked": false,
+      "text": "output/\n演示 / 总结 / 图表\nHTML / slides / notes",
+      "fontSize": 17,
+      "fontFamily": 5,
+      "textAlign": "center",
+      "verticalAlign": "middle"
+    },
+    {
+      "id": "arrow3",
+      "type": "arrow",
+      "x": 290,
+      "y": 215,
+      "width": 90,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#6e7781",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "z3",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 300000003,
+      "version": 1,
+      "versionNonce": 400000003,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1769755915003,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          90,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "arrow4",
+      "type": "arrow",
+      "x": 600,
+      "y": 215,
+      "width": 90,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#6e7781",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "z4",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 300000004,
+      "version": 1,
+      "versionNonce": 400000004,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1769755915004,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          90,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    },
+    {
+      "id": "arrow5",
+      "type": "arrow",
+      "x": 900,
+      "y": 112,
+      "width": -285,
+      "height": 0,
+      "angle": 0,
+      "strokeColor": "#6e7781",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 2,
+      "strokeStyle": "solid",
+      "roughness": 1,
+      "opacity": 100,
+      "groupIds": [],
+      "frameId": null,
+      "index": "z5",
+      "roundness": {
+        "type": 2
+      },
+      "seed": 300000005,
+      "version": 1,
+      "versionNonce": 400000005,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1769755915005,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -285,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "arrow"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff",
+    "gridSize": 20
+  },
+  "files": {}
+}

@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How To Build Knowledge Base - Playbook</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --bg-subtle: #f6f8fa;
+        --bg-muted: #f3f4f6;
+        --border: #d0d7de;
+        --border-strong: #b6bec8;
+        --text: #1f2328;
+        --text-muted: #59636e;
+        --text-soft: #6e7781;
+        --accent: #0969da;
+        --accent-soft: #ddf4ff;
+        --success: #1a7f37;
+        --success-soft: #dafbe1;
+        --warn: #9a6700;
+        --warn-soft: #fff8c5;
+        --shadow: 0 1px 0 rgba(31, 35, 40, 0.04), 0 1px 3px rgba(31, 35, 40, 0.08);
+        --radius: 10px;
+        --radius-sm: 6px;
+        --max: 1440px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        background: linear-gradient(180deg, #ffffff 0%, #f6f8fa 100%);
+        color: var(--text);
+        line-height: 1.65;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.92em;
+        background: rgba(175, 184, 193, 0.2);
+        padding: 0.15rem 0.35rem;
+        border-radius: 6px;
+      }
+
+      pre {
+        margin: 0;
+        overflow: auto;
+        padding: 1rem 1.1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #f6f8fa;
+      }
+
+      pre code {
+        background: transparent;
+        padding: 0;
+      }
+
+      .page {
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+
+      .hero {
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(9, 105, 218, 0.05), rgba(9, 105, 218, 0.01));
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--bg);
+        padding: 6px 10px;
+      }
+
+      .hero h1 {
+        margin: 14px 0 10px;
+        font-size: clamp(2rem, 4vw, 3.3rem);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+      }
+
+      .hero p {
+        margin: 0;
+        max-width: 850px;
+        color: var(--text-muted);
+        font-size: 1.05rem;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .meta span {
+        font-size: 13px;
+        color: var(--text-soft);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 10px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 24px;
+        margin-top: 24px;
+      }
+
+      .toc {
+        position: sticky;
+        top: 18px;
+        align-self: start;
+        padding: 18px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: var(--shadow);
+      }
+
+      .toc h2 {
+        margin: 0 0 12px;
+        font-size: 0.95rem;
+      }
+
+      .toc ol {
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .toc li + li {
+        margin-top: 8px;
+      }
+
+      .content section {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .content section + section {
+        margin-top: 18px;
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.5rem;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+
+      h3 {
+        margin: 22px 0 10px;
+        font-size: 1.05rem;
+      }
+
+      p {
+        margin: 0 0 12px;
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+
+      li + li {
+        margin-top: 8px;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--bg-subtle);
+        padding: 16px;
+      }
+
+      .card h3 {
+        margin-top: 0;
+      }
+
+      .callout {
+        border-left: 4px solid var(--accent);
+        background: var(--accent-soft);
+        color: #0a3069;
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin: 14px 0;
+      }
+
+      .diagram {
+        margin: 18px 0 16px;
+        border: 1px solid rgba(208, 215, 222, 0.8);
+        border-radius: 12px;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .diagram img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+      }
+
+      .diagram figcaption {
+        padding: 10px 2px 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      .callout strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .status-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .status {
+        border-radius: 10px;
+        padding: 16px;
+        border: 1px solid var(--border);
+      }
+
+      .status.done {
+        background: var(--success-soft);
+        border-color: rgba(26, 127, 55, 0.28);
+      }
+
+      .status.todo {
+        background: var(--warn-soft);
+        border-color: rgba(154, 103, 0, 0.28);
+      }
+
+      .status h3 {
+        margin: 0 0 10px;
+      }
+
+      .step {
+        padding: 14px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .step:first-of-type {
+        border-top: none;
+        padding-top: 0;
+      }
+
+      .step-title {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      .step-title span {
+        color: var(--text-soft);
+        font-size: 0.92rem;
+      }
+
+      .skill-table-wrap {
+        margin-top: 16px;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.97rem;
+      }
+
+      th,
+      td {
+        padding: 13px 14px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        background: var(--bg-subtle);
+        font-weight: 600;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 0.84rem;
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      .status-badge.done {
+        background: var(--success-soft);
+        color: #0f5132;
+        border-color: rgba(26, 127, 55, 0.28);
+      }
+
+      .status-badge.todo {
+        background: var(--warn-soft);
+        color: #7a4e00;
+        border-color: rgba(154, 103, 0, 0.28);
+      }
+
+      .footer {
+        margin-top: 24px;
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg);
+        color: var(--text-muted);
+        font-size: 0.95rem;
+      }
+
+      @media (max-width: 920px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+
+        .toc {
+          position: static;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .page {
+          padding: 18px 14px 40px;
+        }
+
+        .hero,
+        .content section,
+        .toc,
+        .footer {
+          padding: 18px;
+        }
+
+        .cards,
+        .status-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="eyebrow">Topic Playbook</div>
+        <h1>如何搭建一个由 LLM 持续维护的专题 Wiki</h1>
+        <p>
+          这份页面基于 Andrej Karpathy 关于 “LLM Knowledge Bases” 的原始长帖，结合当前专题的
+          plan 和已完成进度，整理出一套可以直接实操的知识库设计方案。目标不是做一个“资料堆”，而是做一个
+          <strong>可持续编译、可被 agent 操作、可在 Obsidian 中浏览</strong> 的专题 Wiki。
+        </p>
+        <div class="meta">
+          <span>Source: Andrej Karpathy note tweet</span>
+          <span>Format: GitHub-style document page</span>
+          <span>Topic: how-to-build-knowledge-base</span>
+          <span>Date: 2026-04-03</span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="toc">
+          <h2>目录</h2>
+          <ol>
+            <li><a href="#reading">原文解读</a></li>
+            <li><a href="#ideas">核心思想</a></li>
+            <li><a href="#traits">方法特点</a></li>
+            <li><a href="#design">设计方式</a></li>
+            <li><a href="#build">实操搭建步骤</a></li>
+            <li><a href="#skills">链路与 Skill</a></li>
+            <li><a href="#progress">当前进度</a></li>
+          </ol>
+        </aside>
+
+        <main class="content">
+          <section id="reading">
+            <h2>1. 原文解读</h2>
+            <p>
+              Karpathy 的原文不是在讲“如何做一个更强的聊天机器人”，而是在讲一种新的工作重心：
+              把大量 token 用在 <strong>知识的采集、整理、编译和维护</strong> 上，而不是只用在代码生成或即时问答上。
+            </p>
+            <figure class="diagram">
+              <img src="./section-images/reading-overview.svg" alt="原文解读图：原始资料经过抓取与编译，进入可导航的 Wiki 知识层。" />
+              <figcaption>图 1：原文的主线不是“直接回答问题”，而是“先把资料编译成可维护的 Wiki”。</figcaption>
+            </figure>
+            <p>
+              在他的表述里，知识库并不是一堆散乱的网页摘录，而是一套由 LLM 持续维护的本地文件系统：
+              原始资料先进入一个原材料目录，然后由 LLM 增量编译成结构化 wiki。这个 wiki 里不仅有摘要，
+              还有概念页、分类、回链关系、问题和后续探索方向。
+            </p>
+            <div class="callout">
+              <strong>关键转变</strong>
+              原文最重要的不是“把网页保存下来”，而是“让 LLM 拥有一个它自己持续维护的知识工作台”。
+            </div>
+            <p>
+              这也解释了为什么他强调 Obsidian、backlinks、Marp、图像本地化、health checks 和小型搜索工具。
+              它们服务的不是一个静态资料库，而是一个可持续演化的研究环境。
+            </p>
+          </section>
+
+          <section id="ideas">
+            <h2>2. 核心思想提炼</h2>
+            <figure class="diagram">
+              <img src="./section-images/ideas-core.svg" alt="核心思想图：LLM 知识库由资料分层、持续维护、输出回写和延后 RAG 四个判断构成。" />
+              <figcaption>图 2：这套方法真正成立，靠的是四个判断同时成立，而不是单一技巧。</figcaption>
+            </figure>
+            <div class="cards">
+              <article class="card">
+                <h3>原始资料与知识层分离</h3>
+                <p>
+                  原始文章、论文、帖子、视频转录应该作为输入层保存；概念、摘要、关系和判断应由
+                  LLM 编译到独立的 wiki 层。
+                </p>
+              </article>
+              <article class="card">
+                <h3>LLM 不只是答题器</h3>
+                <p>
+                  它要负责维护索引、更新概念页、补充回链、清理缺口、提出新问题，而不是只在用户提问时才工作。
+                </p>
+              </article>
+              <article class="card">
+                <h3>知识产物要回写</h3>
+                <p>
+                  分析结果、演讲稿、slides、图表等产物不应只停留在聊天窗口，它们应该回写到知识库，形成下一轮推理材料。
+                </p>
+              </article>
+              <article class="card">
+                <h3>先用简单结构，不急于 RAG</h3>
+                <p>
+                  当专题规模仍然可控时，目录、摘要、概念页和局部搜索就足够支撑复杂问答，没必要过早引入重型检索系统。
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section id="traits">
+            <h2>3. 这种方法的特点</h2>
+            <figure class="diagram">
+              <img src="./section-images/traits-map.svg" alt="方法特点图：编译式、适合 agent 协作、强调浏览和产物、适合小而深专题。" />
+              <figcaption>图 3：它不是通用知识管理模板，而是一种非常适合专题研究和 agent 协作的工作方式。</figcaption>
+            </figure>
+            <h3>3.1 它是“编译式”的，而不是“堆积式”的</h3>
+            <p>
+              传统收藏夹式知识管理，核心动作是保存；Karpathy 这套方法的核心动作是编译。
+              新资料进入后，不只是增加一个文件，而是触发索引更新、概念归类、问题重估和结构调整。
+            </p>
+
+            <h3>3.2 它天然适合 agent 协作</h3>
+            <p>
+              因为所有内容都在本地文件系统里，agent 很容易基于目录、frontmatter、链接关系和文件内容做增量维护。
+              对 agent 来说，这比操作一个黑箱式知识平台更稳定。
+            </p>
+
+            <h3>3.3 它强调“可视化浏览”和“持久产物”</h3>
+            <p>
+              原文里反复出现 Obsidian、slides、images、Marp，这说明知识库不仅是检索后端，也是浏览界面和表达界面。
+            </p>
+
+            <h3>3.4 它很适合小而深的专题</h3>
+            <p>
+              这类方法最适合主题明确、资料量可控、需要持续研究和反复提问的专题。你们现在的
+              <code>topics/&lt;slug&gt;</code> 结构，正好适合以专题为单位增量生长。
+            </p>
+          </section>
+
+          <section id="design">
+            <h2>4. 我们的设计方式</h2>
+            <p>
+              结合当前仓库，我们已经把结构收敛成 <code>topics/&lt;slug&gt;/raw + wiki + output</code>。
+              这就是把 Karpathy 的思路翻译成本地目录规范后的结果。
+            </p>
+            <figure class="diagram">
+              <img src="./section-images/design-architecture.svg" alt="设计方式图：raw、wiki、output 三层结构之间的关系和结论回填路径。" />
+              <figcaption>图 4：`raw/` 负责收集，`wiki/` 负责编译，`output/` 负责交付，长期结论再回填。</figcaption>
+            </figure>
+
+            <h3>4.1 三层结构</h3>
+            <pre><code>topics/&lt;slug&gt;/
+  image/
+  raw/
+  wiki/
+    concepts/
+  output/</code></pre>
+
+            <ul>
+              <li><code>raw/</code>：原始资料层。只负责收集，不负责长期总结。</li>
+              <li><code>wiki/</code>：编译知识层。放索引、概念页、来源索引、问题清单、回链页。</li>
+              <li><code>output/</code>：任务产物层。放总结、演示、报告、图表、HTML 页面等。</li>
+            </ul>
+
+            <h3>4.2 Wiki 的最小页面集合</h3>
+            <ul>
+              <li><code>index.md</code>：专题入口页，回答“这个专题在研究什么”。</li>
+              <li><code>sources.md</code>：来源索引，回答“这些资料各自贡献了什么”。</li>
+              <li><code>open-questions.md</code>：问题清单，回答“还有哪些没搞清楚”。</li>
+              <li><code>concepts/*.md</code>：概念页，回答“这个概念是什么、为何重要、证据来自哪里”。</li>
+              <li><code>backlinks.md</code>：显式回链样板，用于补充 Obsidian 自动 backlinks 的可读性。</li>
+            </ul>
+
+            <h3>4.3 Obsidian 适配规则</h3>
+            <ul>
+              <li>页面间优先使用 wikilink。</li>
+              <li>概念页用稳定 slug，不频繁改名。</li>
+              <li>原始资料保留日期前缀。</li>
+              <li>页面带 frontmatter，方便搜索和后续自动处理。</li>
+            </ul>
+
+            <div class="callout">
+              <strong>设计原则</strong>
+              让 <code>raw/</code> 保持朴素，让 <code>wiki/</code> 持续演化，让 <code>output/</code> 可面向任务交付。
+            </div>
+          </section>
+
+          <section id="build">
+            <h2>5. 实操中如何搭建这个 Wiki 库</h2>
+            <figure class="diagram">
+              <img src="./section-images/build-workflow.svg" alt="搭建步骤图：从建专题、抓资料、整理来源页、拆概念页，到健康检查和搜索工具的工作流。" />
+              <figcaption>图 5：最小可行流程是先建专题和来源页，再逐步进入概念、输出、检查和工具化。</figcaption>
+            </figure>
+
+            <div class="step">
+              <div class="step-title">
+                <strong>Step 1. 新建专题骨架</strong>
+                <span>先创建目录，再开始收集资料</span>
+              </div>
+              <p>
+                每个专题都是一个独立研究单元。先建好 <code>image/</code>、<code>raw/</code>、
+                <code>wiki/</code>、<code>wiki/concepts/</code>、<code>output/</code>。
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-title">
+                <strong>Step 2. 用 DeepReader 把资料写入 raw</strong>
+                <span>原始资料统一落到专题目录</span>
+              </div>
+              <p>
+                抓取时不要写入通用 inbox，而是显式指定专题。例如：
+              </p>
+              <pre><code>run(
+  "https://example.com/article",
+  topic_slug="how-to-build-knowledge-base"
+)</code></pre>
+              <p>
+                这样 agent 抓取的资料会直接落到 <code>topics/&lt;slug&gt;/raw</code>，避免后续整理时再搬运。
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-title">
+                <strong>Step 3. 从 raw 编译 sources.md</strong>
+                <span>先建立来源视图，再做总结</span>
+              </div>
+              <p>
+                每新增一条资料，就在 <code>sources.md</code> 中补一条：说明来源类型、核心贡献、用途和被哪些页面引用。
+                这一步能让 agent 快速知道材料池里已经有什么。
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-title">
+                <strong>Step 4. 拆出概念页</strong>
+                <span>把主题从“来源集合”变成“知识结构”</span>
+              </div>
+              <p>
+                根据来源中的高频概念逐步拆页。每个概念页固定写：定义、关键观点、相关概念、证据来源、限制与争议、待补问题。
+                当资料积累到一定数量后，概念页会成为最重要的问答入口。
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-title">
+                <strong>Step 5. 维护 index.md 和 open-questions.md</strong>
+                <span>前者负责总览，后者负责研究 backlog</span>
+              </div>
+              <p>
+                <code>index.md</code> 汇总主题、核心概念、当前结论和下一步。
+                <code>open-questions.md</code> 负责记录还没搞清楚的部分，并反向驱动后续抓取和新增概念页。
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-title">
+                <strong>Step 6. 产出 output，并把长期有效结论回填</strong>
+                <span>让问答结果沉淀成下一轮知识输入</span>
+              </div>
+              <p>
+                当你让 agent 写总结、做 HTML 页面、出 slides、画图表时，这些内容应进入 <code>output/</code>。
+                其中长期有效的结论应回填到 <code>wiki/</code>，否则知识只会停留在一次性交付里。
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-title">
+                <strong>Step 7. 建立 health checks</strong>
+                <span>知识库不是越大越好，而是越干净越好</span>
+              </div>
+              <p>
+                定期检查：缺摘要、孤儿页、重复概念、链接断裂、缺失来源、待补图片、冲突观点。
+                这一步就是 Karpathy 说的 linting / health checks。
+              </p>
+            </div>
+
+            <div class="step">
+              <div class="step-title">
+                <strong>Step 8. 在必要时补专题工具</strong>
+                <span>搜索、编译和检查应逐步工具化</span>
+              </div>
+              <p>
+                当专题规模变大后，下一批最有价值的工具通常是：
+                <code>search</code>、<code>compile</code>、<code>healthcheck</code>。
+                不必一步到位，但这三类工具最能放大 agent 的维护能力。
+              </p>
+            </div>
+          </section>
+
+          <section id="skills">
+            <h2>6. Agent Native 搭建链路与对应 Skill</h2>
+            <p>
+              如果把整套人机协同 wiki 工作流压缩成一个最小闭环，它其实就是：
+              <code>定专题 → 资料入库 → 刷新 Wiki → 问答 → 生成成品</code>。
+            </p>
+            <p>
+              其中最关键的不是某一个工具，而是每个环节都对应一个明确 skill，让 agent 知道自己此刻是在
+              “建结构”“抓资料”“编译知识”“根据 concept 回答问题”还是“交付页面”。
+            </p>
+
+            <figure class="diagram">
+              <img src="./section-images/skill-stack-map.svg" alt="环节、主 skill 和子 skill 的关系图：上层是专题工作环节，中层是主 skill，下层是各主 skill 内部可调用的子 skill。" />
+              <figcaption>图 7：用户只需要记住 5 个高层主 skill；更具体的读取、概念页写作、diagram 和 QA 能力应由主 skill 在内部调用。</figcaption>
+            </figure>
+
+            <div class="skill-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>环节</th>
+                    <th>Skill</th>
+                    <th>功能</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>1. 定专题</td>
+                    <td><code>create-topic</code></td>
+                    <td>新建 <code>topics/&lt;slug&gt;/</code> 骨架，并初始化 <code>plan.md</code>、<code>wiki/</code>、<code>output/</code>。</td>
+                  </tr>
+                  <tr>
+                    <td>2. 资料入库</td>
+                    <td><code>ingest-topic-source</code></td>
+                    <td>把网页、PDF、视频、帖子等资料稳定写进 <code>raw/</code>，内部再调用具体读取能力。</td>
+                  </tr>
+                  <tr>
+                    <td>3. 刷新 Wiki</td>
+                    <td><code>refresh-topic-wiki</code></td>
+                    <td>从 <code>raw/</code> 增量更新 <code>index.md</code>、<code>sources.md</code>、<code>open-questions.md</code> 和概念页。</td>
+                  </tr>
+                  <tr>
+                    <td>4. 问答</td>
+                    <td><code>answer-from-wiki</code></td>
+                    <td>优先根据 <code>wiki/</code> 的 concept 层回答，并显式区分 raw、wiki 和 inference；需要时再回看 raw 取证。</td>
+                  </tr>
+                  <tr>
+                    <td>5. 生成成品</td>
+                    <td><code>output-topic</code></td>
+                    <td>基于 <code>wiki/</code> 生成 HTML、slides、report 等交付物；内部再路由到具体 output skill。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout">
+              <strong>最小闭环</strong>
+              最小闭环可以直接记成：
+              <code>create-topic → ingest-topic-source → refresh-topic-wiki → answer-from-wiki → output-topic</code>。
+            </div>
+
+            <h3>6.1 主 Skill 下面可以再调用什么</h3>
+            <p>
+              高层流程只保留 5 个主 skill，但每个主 skill 内部仍然可以按任务类型继续调用更具体的子 skill。
+              这样既能保持入口简单，又不会限制 agent 的执行深度。
+            </p>
+
+            <div class="skill-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>主 Skill</th>
+                    <th>可调用的子 skill</th>
+                    <th>作用</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>create-topic</code></td>
+                    <td>暂时不拆，先保持单一职责</td>
+                    <td>负责创建专题目录、初始化 <code>plan.md</code> 和最小 wiki 样板。</td>
+                  </tr>
+                  <tr>
+                    <td><code>ingest-topic-source</code></td>
+                    <td><code>DeepReader</code>、<code>pdf-to-markdown</code></td>
+                    <td>根据资料类型决定用网页抓取还是 PDF 转 markdown，再统一写入 <code>raw/</code>。</td>
+                  </tr>
+                  <tr>
+                    <td><code>refresh-topic-wiki</code></td>
+                    <td><code>sources-updater</code>、<code>concept-page-writer</code>、<code>wiki-healthcheck</code></td>
+                    <td>先更新来源索引、目录页和日志，再整理概念页与其他 page types；需要时再做轻量健康检查。</td>
+                  </tr>
+                  <tr>
+                    <td><code>answer-from-wiki</code></td>
+                    <td><code>wiki-search</code>、<code>sources-updater</code></td>
+                    <td>优先基于 concept 回答；必要时再用轻量搜索和 raw 证据做补充与核对。</td>
+                  </tr>
+                  <tr>
+                    <td><code>output-topic</code></td>
+                    <td><code>excalidraw-diagram-generator</code>、<code>topic-page-qa</code></td>
+                    <td>负责路由到 HTML、slides 等具体输出；需要图时生成 diagram，需要高质量交付时再做页面 QA。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p>
+              也就是说，用户只需要记住 5 个主 skill；至于内部到底调用网页读取、PDF 转换、搜索、diagram 生成还是 QA，
+              应该由主 skill 自己决定，而不是让用户手动编排整条链路。
+            </p>
+          </section>
+
+          <section id="progress">
+            <h2>7. 当前专题进度</h2>
+            <figure class="diagram">
+              <img src="./section-images/progress-board.svg" alt="当前进度图：左侧为已完成事项，右侧为待完成事项，表示专题仍处于从样板走向内容化的阶段。" />
+              <figcaption>图 6：当前已经有骨架，但还没进入多来源扩展、输出沉淀和工具化阶段。</figcaption>
+            </figure>
+            <div class="status-grid">
+              <div class="status done">
+                <h3>已完成</h3>
+                <ul>
+                  <li>已收录 Karpathy 原始长帖。</li>
+                  <li>已建立 <code>wiki/</code> 的 v1 样板页面。</li>
+                  <li>已收敛目录规范为 <code>topics/&lt;slug&gt;/raw + wiki + output</code>。</li>
+                  <li>DeepReader 已支持按专题写入 <code>raw/</code>。</li>
+                  <li>已明确 Obsidian 适配规则和页面职责。</li>
+                </ul>
+              </div>
+
+              <div class="status todo">
+                <h3>未完成</h3>
+                <ul>
+                  <li>原始资料仍然偏少，目前只有 2 条高度相关来源，外部交叉验证还不够。</li>
+                  <li>输出层已经有 HTML 页面和脚本，但还缺更成熟的 slides、图表和回写流程。</li>
+                  <li>图片抓取和本地落盘能力仍是 TODO。</li>
+                  <li>health checks 规则已补，但仍未完全工具化。</li>
+                  <li>专题搜索已有最小入口，但还没有升级到更强的搜索工具。</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>最务实的下一步</h3>
+            <ol>
+              <li>再补 2-3 条高质量来源进入 <code>raw/</code>。</li>
+              <li>根据新来源扩写 <code>sources.md</code> 和更多概念页。</li>
+              <li>把一份真正面向读者的总结或演示稿写进 <code>output/</code>。</li>
+            </ol>
+          </section>
+        </main>
+      </div>
+
+      <footer class="footer">
+        本页基于当前专题的原始来源、plan 和已编译 wiki 页面整理而成。
+        如果后续新增来源，建议同步更新此页面中的“核心思想”“特点分析”和“当前进度”部分。
+      </footer>
+    </div>
+  </body>
+</html>
